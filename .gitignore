@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Sanal ortam
+.venv/
+venv/
+
+# Ortam değişkenleri
+.env
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
