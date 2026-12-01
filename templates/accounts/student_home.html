@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Öğrenci paneli{% endblock %}
+{% block content %}
+<h1>Merhaba, {{ user.full_name }}</h1>
+<p class="lead">Öğrenci paneli</p>
+<div class="tile-grid">
+  <div class="tile"><strong>Proje grubum</strong><span class="muted">Grup oluşturma ve katılma yakında (OGVPTSS-42).</span></div>
+  <div class="tile"><strong>Görüşmelerim</strong><span class="muted">Yakında (OGVPTSS-45).</span></div>
+  <div class="tile"><strong>Görevlerim ve teslimlerim</strong><span class="muted">Yakında (OGVPTSS-46, OGVPTSS-47).</span></div>
+</div>
+{% endblock %}

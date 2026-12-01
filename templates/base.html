@@ -1,0 +1,64 @@
+{% load static %}<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Proje Takip{% endblock %} · Öğrenci–Danışman Proje Takip</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {# Kuruma özel renkler: header ve menü bu değişkenleri kullanır #}
+  <style id="theme-vars">
+    :root {
+      --primary: {{ theme.primary }};
+      --primary-dark: {{ theme.primary_dark }};
+      --accent: {{ theme.accent }};
+      --on-primary: {{ theme.on_primary }};
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'accounts:home' %}">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>
+          <strong>Proje Takip</strong>
+          <small id="brand-institution">{% if current_institution %}{{ current_institution.name }}{% else %}Öğrenci–Danışman Görüşme ve Proje Takip Sistemi{% endif %}</small>
+        </span>
+      </a>
+      {% if user.is_authenticated %}
+        <nav class="main-nav" aria-label="Ana menü">
+          {% if user.is_student %}
+            <a href="{% url 'accounts:student_home' %}">Panelim</a>
+          {% else %}
+            <a href="{% url 'accounts:advisor_home' %}">Panelim</a>
+          {% endif %}
+          <a href="{% url 'accounts:profile' %}">Profilim</a>
+          <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="link-button">Çıkış</button>
+          </form>
+        </nav>
+      {% else %}
+        <nav class="main-nav" aria-label="Ana menü">
+          <a href="{% url 'accounts:login' %}">Giriş</a>
+          <a href="{% url 'accounts:register_choice' %}">Kayıt ol</a>
+        </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="message message-{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

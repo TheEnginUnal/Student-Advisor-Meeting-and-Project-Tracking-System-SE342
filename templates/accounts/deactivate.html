@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Hesabı kapat{% endblock %}
+{% block content %}
+<section class="narrow card">
+  <p class="eyebrow"><a href="{% url 'accounts:profile' %}">← Profilim</a></p>
+  <h1>Hesabı kapat</h1>
+  <p>Hesabınız kapatıldığında bir daha giriş yapamazsınız. Grup, görev ve teslim kayıtlarınız silinmez, geçmiş olarak korunur.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button type="submit" class="button button-danger">Hesabımı kapat</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Profilim{% endblock %}
+{% block content %}
+<section class="narrow card">
+  <h1>Profilim</h1>
+  <dl class="details">
+    <dt>Ad soyad</dt><dd>{{ user.full_name }}</dd>
+    <dt>E-posta</dt><dd>{{ user.email }}</dd>
+    <dt>Rol</dt><dd>{% if user.is_student %}Öğrenci{% else %}Öğretim üyesi{% endif %}</dd>
+    <dt>Kurum</dt><dd>{{ current_institution.name|default:"—" }}</dd>
+    <dt>Kayıt tarihi</dt><dd>{{ user.created_at|date:"d.m.Y H:i" }}</dd>
+  </dl>
+  <div class="actions">
+    <a class="button" href="{% url 'accounts:profile_edit' %}">Adımı düzenle</a>
+    <a class="button button-secondary" href="{% url 'accounts:password_change' %}">Şifre değiştir</a>
+    <a class="button button-danger" href="{% url 'accounts:deactivate' %}">Hesabı kapat</a>
+  </div>
+</section>
+{% endblock %}

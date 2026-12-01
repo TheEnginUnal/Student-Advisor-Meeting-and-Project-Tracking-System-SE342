@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ role_label|capfirst }} kaydı{% endblock %}
+{% block content %}
+<section class="narrow card">
+  <p class="eyebrow"><a href="{% url 'accounts:register_choice' %}">← Hesap türü</a></p>
+  <h1>{{ role_label|capfirst }} kaydı</h1>
+  <p class="muted">Kurumunuzu seçin ve kurumunuzun size verdiği {{ role_label }} e-posta adresiyle kayıt olun.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button type="submit" class="button">Kayıt ol</button>
+  </form>
+  <p class="muted">Zaten hesabınız var mı? <a href="{% url 'accounts:login' %}">Giriş yapın</a></p>
+</section>
+{% endblock %}
+{% block scripts %}
+  {{ institutions_js|json_script:"institutions-data" }}
+  <script src="{% static 'js/register.js' %}"></script>
+{% endblock %}

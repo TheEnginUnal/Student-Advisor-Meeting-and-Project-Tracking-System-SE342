@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Profili düzenle{% endblock %}
+{% block content %}
+<section class="narrow card">
+  <p class="eyebrow"><a href="{% url 'accounts:profile' %}">← Profilim</a></p>
+  <h1>Profili düzenle</h1>
+  <p class="muted">E-posta adresiniz kurumunuzu ve rolünüzü belirlediği için değiştirilemez.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button type="submit" class="button">Kaydet</button>
+  </form>
+</section>
+{% endblock %}

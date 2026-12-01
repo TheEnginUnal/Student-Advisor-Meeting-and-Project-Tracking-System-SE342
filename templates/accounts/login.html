@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Giriş{% endblock %}
+{% block content %}
+<section class="narrow card">
+  <h1>Giriş yap</h1>
+  <p class="muted">Kurum e-posta adresiniz ve şifrenizle giriş yapın.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="button">Giriş yap</button>
+  </form>
+  <p class="muted">Hesabınız yok mu? <a href="{% url 'accounts:register_choice' %}">Kayıt olun</a></p>
+</section>
+{% endblock %}
