@@ -1,11 +1,12 @@
-{% extends "base.html" %}
+{% extends "layouts/app.html" %}
 {% block title %}Öğretim üyesi paneli{% endblock %}
 {% block content %}
 <h1>Merhaba, {{ user.full_name }}</h1>
 <p class="lead">Öğretim üyesi paneli</p>
 <div class="tile-grid">
-  <div class="tile"><strong>Danışmanı olduğum gruplar</strong><span class="muted">Yakında (OGVPTSS-42).</span></div>
+  <a class="tile tile-link" href="{% url 'projects:advisor_projects' %}"><strong>Projelerim</strong><span class="muted">Proje açın, düzenleyin; kontenjan belirleyin.</span></a>
+  <a class="tile tile-link" href="{% url 'projects:advisor_requests' %}"><strong>Proje istekleri{% if pending_request_count %} <em class="badge badge-strong">{{ pending_request_count }}</em>{% endif %}</strong><span class="muted">Grupların isteklerini topluca onaylayın veya reddedin.</span></a>
+  <a class="tile tile-link" href="{% url 'projects:advisor_groups' %}"><strong>Gruplarım</strong><span class="muted">Danışmanı olduğunuz gruplar.</span></a>
   <div class="tile"><strong>Görüşme saatlerim</strong><span class="muted">Yakında (OGVPTSS-44).</span></div>
-  <div class="tile"><strong>Görevler ve değerlendirmeler</strong><span class="muted">Yakında (OGVPTSS-46, OGVPTSS-48).</span></div>
 </div>
 {% endblock %}

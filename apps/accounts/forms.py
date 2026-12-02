@@ -82,6 +82,7 @@ class RegistrationForm(forms.ModelForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         user.role = self.role
+        user.institution = self.cleaned_data["institution"]
         user.set_password(self.cleaned_data["password1"])
         if commit:
             user.save()
@@ -92,6 +93,11 @@ class LoginForm(AuthenticationForm):
     username = forms.EmailField(
         label="E-posta",
         widget=forms.EmailInput(attrs={"autofocus": True, "autocomplete": "email"}),
+    )
+    password = forms.CharField(
+        label="Şifre",
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
     )
 
     error_messages = {

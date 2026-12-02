@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% comment %}
+  Giriş yapmış kullanıcılar için ortak şablon: kurum logolu header + kurum renginde sol menü.
+  Sayfalar {% extends "layouts/app.html" %} yazıp yalnızca {% block content %} doldurur.
+{% endcomment %}
+{% block body_class %}app{% endblock %}
+{% block body %}
+<header class="site-header">
+  <div class="header-inner">
+    <label class="menu-toggle" for="sidebar-toggle" aria-label="Menüyü aç/kapat">☰</label>
+    {% include "partials/brand.html" %}
+    <div class="header-user">
+      <span class="header-user-name">{{ user.full_name }}</span>
+      <span class="role-chip">{% if user.is_student %}Öğrenci{% else %}Öğretim üyesi{% endif %}</span>
+    </div>
+  </div>
+</header>
+
+<input type="checkbox" id="sidebar-toggle" class="sidebar-toggle" hidden>
+<div class="app-shell">
+  {% include "partials/sidebar.html" %}
+  <main class="app-content">
+    {% include "partials/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

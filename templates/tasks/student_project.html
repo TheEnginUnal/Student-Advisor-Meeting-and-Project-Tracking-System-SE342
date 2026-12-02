@@ -1,0 +1,62 @@
+{% extends "layouts/app.html" %}
+{% block title %}{% if project %}{{ project.title }}{% else %}{{ group.name }}{% endif %}{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="{% url 'tasks:student_projects' %}">← Projelerim</a> · <a href="{% url 'projects:group_detail' group.pk %}">{{ group.name }}</a></p>
+<div class="page-head">
+  <div>
+    <h1>{% if project %}{{ project.title }}{% else %}{{ group.name }}{% endif %}</h1>
+    <p class="lead">Grup: {{ group.name }}</p>
+  </div>
+</div>
+
+{% if not project %}
+  <section class="card"><p class="muted">Bu gruba henüz proje atanmadı. Proje havuzundan istek gönderin; öğretim üyesi onayladığında ya da sizi doğrudan atadığında proje burada görünür.</p><a class="button" href="{% url 'projects:student_projects' %}">Proje havuzuna git</a></section>
+{% else %}
+
+  {% if final_feedback %}
+    <div class="final-banner {% if final_feedback.decision == 'approved' %}final-ok{% else %}final-closed{% endif %}">
+      <strong>{% if final_feedback.decision == 'approved' %}Projeniz tamamlandı.{% else %}Teslim süreci kapandı.{% endif %}</strong>
+      {{ final_feedback.advisor.full_name }} {{ final_feedback.reviewed_at|date:"d.m.Y" }} tarihinde son değerlendirmeyi verdi ({{ final_feedback.get_decision_display|lower }}). Yeni sürüm yüklenemez.
+    </div>
+  {% endif %}
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Proje</h2>
+      <dl class="details">
+        <dt>Danışman</dt><dd>{{ group.advisor.full_name }}</dd>
+        <dt>Durum</dt><dd>{% include "partials/status_badge.html" with value=project.status label=project.get_status_display %}</dd>
+        {% if project.started_at %}<dt>Başlangıç</dt><dd>{{ project.started_at|date:"d.m.Y" }}</dd>{% endif %}
+        {% if project.completed_at %}<dt>Bitiş</dt><dd>{{ project.completed_at|date:"d.m.Y" }}</dd>{% endif %}
+      </dl>
+      {% if project.description %}<p class="description">{{ project.description|linebreaksbr }}</p>{% endif %}
+    </section>
+
+    <section class="card guidelines">
+      <h2>Teslim yönergesi</h2>
+      {% if project.submission_guidelines %}
+        <div class="description">{{ project.submission_guidelines|linebreaksbr }}</div>
+      {% else %}
+        <p class="muted">Öğretim üyesi henüz bir teslim yönergesi yazmadı.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  {% if not final_feedback %}
+    <section class="card section">
+      <h2>{% if submissions %}Yeni sürüm yükle{% else %}İlk teslimi yükle{% endif %}</h2>
+      <p class="muted small">Her yükleme yeni bir sürüm olarak kaydedilir; önceki sürümler ve değerlendirmeler silinmez.</p>
+      <form method="post" action="{% url 'tasks:submit' group.pk %}" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <button type="submit" class="button">Yükle</button>
+      </form>
+    </section>
+  {% endif %}
+
+  <section class="card section">
+    <h2>Teslim geçmişi ve değerlendirmeler</h2>
+    {% include "tasks/partials/submission_history.html" %}
+  </section>
+{% endif %}
+{% endblock %}

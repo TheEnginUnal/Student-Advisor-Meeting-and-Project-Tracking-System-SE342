@@ -1,0 +1,30 @@
+{% extends "layouts/app.html" %}
+{% block title %}Gruplarım{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Gruplarım</h1>
+    <p class="lead">Danışmanı olduğunuz gruplar</p>
+  </div>
+</div>
+
+<section class="card">
+  {% if groups %}
+    <table class="table">
+      <thead><tr><th>Grup</th><th>Üyeler</th><th>Proje</th><th></th></tr></thead>
+      <tbody>
+        {% for g in groups %}
+          <tr>
+            <td><strong>{{ g.name }}</strong></td>
+            <td>{% for m in g.members.all %}{{ m.student.full_name }} <span class="muted small">({{ m.student.email }})</span>{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+            <td><a href="{% url 'projects:advisor_project_detail' g.project_id %}">{{ g.project.title }}</a></td>
+            <td class="actions-cell"><a class="button button-small button-secondary" href="{% url 'tasks:group_submissions' g.pk %}">Teslimler</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Henüz danışmanı olduğunuz grup yok. Projelerinize gelen istekleri onayladığınızda gruplar burada görünür.</p>
+  {% endif %}
+</section>
+{% endblock %}

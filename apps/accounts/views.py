@@ -14,11 +14,12 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView, PasswordChangeView
 from django.http import Http404
 from django.shortcuts import redirect
-from django.urls import reverse_lazy
-from django.views.generic import FormView, TemplateView, UpdateView
+from django.templatetags.static import static
+from django.urls import reverse, reverse_lazy
+from django.views.generic import FormView, RedirectView, TemplateView, UpdateView
 
 from apps.accounts.forms import DeactivateForm, LoginForm, ProfileForm, RegistrationForm
-from apps.accounts.institutions import INSTITUTIONS, ROLE_LABELS
+from apps.accounts.institutions import ROLE_LABELS, active_institutions, get_institution
 from apps.accounts.permissions import AdvisorRequiredMixin, StudentRequiredMixin
 from apps.common.enums import UserRole
 
@@ -26,13 +27,13 @@ from apps.common.enums import UserRole
 REGISTER_ROLES = {"ogrenci": UserRole.STUDENT, "ogretim-uyesi": UserRole.ADVISOR}
 
 
-class RegisterChoiceView(TemplateView):
-    template_name = "accounts/register_choice.html"
+class RegisterChoiceView(RedirectView):
+    """"Kayıt ol" bağlantısı doğrudan öğrenci kaydını açar; öğretim üyesi kaydına sekmeyle geçilir."""
 
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            return redirect("accounts:home")
-        return super().dispatch(request, *args, **kwargs)
+    def get_redirect_url(self, *args, **kwargs):
+        if self.request.user.is_authenticated:
+            return reverse("accounts:home")
+        return reverse("accounts:register", args=["ogrenci"])
 
 
 class RegisterView(FormView):
@@ -50,6 +51,11 @@ class RegisterView(FormView):
     def get_form_kwargs(self):
         return {**super().get_form_kwargs(), "role": self.role}
 
+    def get_initial(self):
+        # Öğrenci / öğretim üyesi sekmeleri arasında geçerken seçili kurum korunur (?kurum=maltepe).
+        code = self.request.GET.get("kurum")
+        return {"institution": code} if get_institution(code or "") else {}
+
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["role"] = self.role
@@ -63,8 +69,11 @@ class RegisterView(FormView):
                 "primary_dark": inst.theme.primary_dark,
                 "accent": inst.theme.accent,
                 "on_primary": inst.theme.on_primary,
+                "logo": static(inst.theme.logo) if inst.theme.logo else None,
+                "show_name": inst.theme.show_name,
+                "name": inst.name,
             }
-            for inst in INSTITUTIONS
+            for inst in active_institutions()
         ]
         return ctx
 

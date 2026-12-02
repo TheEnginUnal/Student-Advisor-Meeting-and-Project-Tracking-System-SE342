@@ -1,0 +1,16 @@
+{% extends "layouts/app.html" %}
+{% block title %}{% if object %}Projeyi düzenle{% else %}Yeni proje{% endif %}{% endblock %}
+{% block content %}
+<section class="card card-wide">
+  <p class="eyebrow"><a href="{% if object %}{% url 'projects:advisor_project_detail' object.pk %}{% else %}{% url 'projects:advisor_projects' %}{% endif %}">← Geri</a></p>
+  <h1>{% if object %}Projeyi düzenle{% else %}Yeni proje{% endif %}</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    {% if not form.fields.groups.queryset.exists %}
+      <p class="muted small">Kurumunuzda şu an projesi olmayan grup yok; gruplar kurulduğunda buradan doğrudan atayabilirsiniz.</p>
+    {% endif %}
+    <button type="submit" class="button">{% if object %}Kaydet{% else %}Projeyi aç{% endif %}</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% load static %}
+{# Kurum logosu varsa logo (gerekirse yanında kurum adı), yoksa metin marka. #}
+{# Kayıt sayfasındaki JS bu id'ler üzerinden kurum değişince logoyu ve adı günceller. #}
+<a class="brand" href="{% url 'accounts:home' %}" aria-label="Ana sayfa">
+  <img id="brand-logo" class="brand-logo"
+       src="{% if theme.logo %}{% static theme.logo %}{% endif %}"
+       alt="{{ current_institution.name|default:'' }}"
+       {% if not theme.logo %}hidden{% endif %}>
+  <span id="brand-name" class="brand-name" {% if not theme.show_name %}hidden{% endif %}>{{ current_institution.name|default:'' }}</span>
+  <span id="brand-text" class="brand-text" {% if theme.logo %}hidden{% endif %}>
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span>
+      <strong>Proje Takip</strong>
+      <small>Öğrenci–Danışman Görüşme ve Proje Takip Sistemi</small>
+    </span>
+  </span>
+</a>

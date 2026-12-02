@@ -1,0 +1,39 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ group.name }} · Teslimler{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="{% url 'tasks:advisor_inbox' %}">← Teslimler</a> · <a href="{% url 'projects:advisor_project_detail' group.project_id %}">{{ group.project.title }}</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ group.name }}</h1>
+    <p class="lead">{% for m in members %}{{ m.student.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  </div>
+</div>
+
+{% if final_feedback %}
+  <div class="final-banner {% if final_feedback.decision == 'approved' %}final-ok{% else %}final-closed{% endif %}">
+    <strong>Son değerlendirme verildi</strong> ({{ final_feedback.get_decision_display|lower }}, {{ final_feedback.reviewed_at|date:"d.m.Y H:i" }}). Grup yeni sürüm yükleyemez.
+  </div>
+{% elif latest %}
+  <section class="card section">
+    <h2>Değerlendir</h2>
+    <form method="post" novalidate class="review-form">
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_submission">Sürüm</label>
+        <select name="submission_id" id="id_submission">
+          {% for sub in submissions %}
+            <option value="{{ sub.pk }}" {% if forloop.first %}selected{% endif %}>v{{ sub.version_no }} — {{ sub.file_name }}{% if forloop.first %} (son sürüm){% endif %}{% if not sub.feedback.all %} · değerlendirilmedi{% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% include "partials/form_fields.html" %}
+      <button type="submit" class="button">Değerlendirmeyi gönder</button>
+    </form>
+  </section>
+{% endif %}
+
+<section class="card section">
+  <h2>Teslim geçmişi</h2>
+  {% include "tasks/partials/submission_history.html" %}
+</section>
+{% endblock %}

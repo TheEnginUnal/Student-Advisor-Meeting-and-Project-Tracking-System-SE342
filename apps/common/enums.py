@@ -47,6 +47,20 @@ class FeedbackDecision(models.TextChoices):
     REVISION_REQUESTED = "revision_requested", "Düzeltme istendi"
 
 
+class InvitationStatus(models.TextChoices):
+    PENDING = "pending", "Bekliyor"
+    ACCEPTED = "accepted", "Kabul edildi"
+    REJECTED = "rejected", "Reddedildi"
+    CANCELLED = "cancelled", "İptal edildi"
+
+
+class ProjectRequestStatus(models.TextChoices):
+    PENDING = "pending", "Bekliyor"
+    APPROVED = "approved", "Onaylandı"
+    REJECTED = "rejected", "Reddedildi"
+    CANCELLED = "cancelled", "İptal edildi"
+
+
 # PostgreSQL enum tipi adları
 UserRole.DB_TYPE = "user_role"
 ProjectStatus.DB_TYPE = "project_status"
@@ -54,3 +68,5 @@ SlotStatus.DB_TYPE = "slot_status"
 MeetingStatus.DB_TYPE = "meeting_status"
 TaskStatus.DB_TYPE = "task_status"
 FeedbackDecision.DB_TYPE = "feedback_decision"
+InvitationStatus.DB_TYPE = "invitation_status"
+ProjectRequestStatus.DB_TYPE = "project_request_status"

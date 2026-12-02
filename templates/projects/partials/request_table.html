@@ -1,0 +1,50 @@
+{% comment %}
+  Bekleyen proje istekleri: kutucuklarla seçip toplu onay/ret, ya da "tümünü onayla".
+  Parametreler: requests, scope ("" = tüm projeler, "proje-<id>" = tek proje), show_project, next
+{% endcomment %}
+{% if requests %}
+<form method="post" action="{% url 'projects:request_decision' %}" class="bulk-form">
+  {% csrf_token %}
+  <input type="hidden" name="scope" value="{{ scope }}">
+  <input type="hidden" name="next" value="{{ next }}">
+  <table class="table">
+    <thead>
+      <tr>
+        <th class="check-cell"><input type="checkbox" data-check-all aria-label="Tümünü seç"></th>
+        {% if show_project %}<th>Proje</th>{% endif %}
+        <th>Grup</th><th>Mesaj</th><th>Tarih</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in requests %}
+        <tr>
+          <td class="check-cell"><input type="checkbox" name="request_ids" value="{{ r.pk }}" aria-label="{{ r.group.name }} isteğini seç"></td>
+          {% if show_project %}<td><a href="{% url 'projects:advisor_project_detail' r.project_id %}">{{ r.project.title }}</a></td>{% endif %}
+          <td>
+            <strong>{{ r.group.name }}</strong><br>
+            <span class="muted small">{% for m in r.group.members.all %}{{ m.student.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+          </td>
+          <td class="small">{{ r.message|default:"—" }}</td>
+          <td class="small">{{ r.created_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="bulk-actions">
+    <button type="submit" name="action" value="approve" class="button">Seçilenleri onayla</button>
+    <button type="submit" name="action" value="approve_all" class="button button-secondary">Tümünü onayla ({{ requests|length }})</button>
+    <span class="spacer"></span>
+    <input type="text" name="note" placeholder="Ret notu (isteğe bağlı)" class="note-input">
+    <button type="submit" name="action" value="reject" class="button button-danger-outline">Seçilenleri reddet</button>
+  </div>
+</form>
+<script>
+  document.querySelectorAll("[data-check-all]").forEach(function (box) {
+    box.addEventListener("change", function () {
+      box.closest("table").querySelectorAll('input[name="request_ids"]').forEach(function (b) { b.checked = box.checked; });
+    });
+  });
+</script>
+{% else %}
+  <p class="muted">Bekleyen istek yok.</p>
+{% endif %}

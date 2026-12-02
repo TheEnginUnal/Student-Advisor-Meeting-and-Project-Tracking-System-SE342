@@ -1,0 +1,54 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="{% url 'projects:advisor_projects' %}">← Projelerim</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ project.title }}</h1>
+    <p class="lead">{% include "partials/status_badge.html" with value=project.status label=project.get_status_display %} · Kontenjan {{ assigned_groups|length }}/{{ project.max_groups }} grup</p>
+  </div>
+  <a class="button button-secondary" href="{% url 'projects:project_update' project.pk %}">Düzenle</a>
+</div>
+
+{% if project.description %}
+  <section class="card section"><p class="description">{{ project.description|linebreaksbr }}</p></section>
+{% endif %}
+
+<section class="card section">
+  <h2>Bekleyen istekler</h2>
+  {% url 'projects:advisor_project_detail' project.pk as here %}
+  {% include "projects/partials/request_table.html" with requests=pending_requests scope=request_scope show_project=False next=here %}
+</section>
+
+<section class="card section">
+  <h2>Atanan gruplar</h2>
+  {% if assigned_groups %}
+    <ul class="group-list">
+      {% for g in assigned_groups %}
+        <li><strong>{{ g.name }}</strong> <span class="muted small">— {% for m in g.members.all %}{{ m.student.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span> · <a href="{% url 'tasks:group_submissions' g.pk %}">Teslimler</a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">Bu projeye henüz grup atanmadı.</p>
+  {% endif %}
+</section>
+
+{% if closed_requests %}
+<section class="card section">
+  <h2>Sonuçlanan istekler</h2>
+  <table class="table">
+    <thead><tr><th>Grup</th><th>Durum</th><th>Karar</th><th>Not</th></tr></thead>
+    <tbody>
+      {% for r in closed_requests %}
+        <tr>
+          <td>{{ r.group.name }}</td>
+          <td>{% include "partials/status_badge.html" with value=r.status label=r.get_status_display %}</td>
+          <td class="small">{{ r.decided_at|date:"d.m.Y H:i"|default:"—" }}</td>
+          <td class="small">{{ r.decision_note|default:"—" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

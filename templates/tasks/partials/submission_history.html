@@ -1,0 +1,34 @@
+{% comment %}
+  Teslim sürümleri ve her sürümün değerlendirmeleri (en yeni sürüm üstte).
+  Parametre: submissions
+{% endcomment %}
+{% if submissions %}
+  <ol class="timeline">
+    {% for sub in submissions %}
+      <li class="timeline-item{% if forloop.first %} latest{% endif %}">
+        <div class="timeline-head">
+          <span class="version">v{{ sub.version_no }}</span>
+          <a class="file-link" href="{% url 'tasks:download' sub.pk %}">📎 {{ sub.file_name }}</a>
+          {% if forloop.first %}<span class="status status-in_progress">Son sürüm</span>{% endif %}
+          <span class="muted small">{{ sub.uploaded_by.full_name }} · {{ sub.submitted_at|date:"d.m.Y H:i" }}</span>
+        </div>
+        {% if sub.note %}<p class="sub-note">{{ sub.note|linebreaksbr }}</p>{% endif %}
+
+        {% for fb in sub.feedback.all %}
+          <div class="review{% if fb.is_final %} review-final{% endif %}">
+            <div class="review-head">
+              {% include "partials/status_badge.html" with value=fb.decision label=fb.get_decision_display %}
+              {% if fb.is_final %}<span class="status status-final">Son değerlendirme</span>{% endif %}
+              <span class="muted small">{{ fb.advisor.full_name }} · {{ fb.reviewed_at|date:"d.m.Y H:i" }}</span>
+            </div>
+            {% if fb.comment %}<p>{{ fb.comment|linebreaksbr }}</p>{% endif %}
+          </div>
+        {% empty %}
+          <p class="muted small waiting">Değerlendirme bekleniyor.</p>
+        {% endfor %}
+      </li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <p class="muted">Henüz teslim yapılmadı.</p>
+{% endif %}

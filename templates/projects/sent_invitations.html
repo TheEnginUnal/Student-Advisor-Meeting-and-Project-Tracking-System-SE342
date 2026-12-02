@@ -1,0 +1,47 @@
+{% extends "layouts/app.html" %}
+{% block title %}Gönderilen davetler{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Gönderilen davetler</h1>
+    <p class="lead">Üyesi olduğunuz grupların gönderdiği davetler</p>
+  </div>
+</div>
+
+{% if not has_groups %}
+  <section class="card">
+    <p class="muted">Davet gönderebilmek için önce bir grup kurun.</p>
+    <a class="button" href="{% url 'projects:my_groups' %}">Grup kur</a>
+  </section>
+{% else %}
+  <section class="card">
+    {% if invitations %}
+      <table class="table">
+        <thead><tr><th>Grup</th><th>Davet edilen</th><th>Gönderen</th><th>Tarih</th><th>Durum</th><th></th></tr></thead>
+        <tbody>
+          {% for inv in invitations %}
+            <tr>
+              <td><a href="{% url 'projects:group_detail' inv.group_id %}">{{ inv.group.name }}</a></td>
+              <td><strong>{{ inv.invitee.full_name }}</strong><br><span class="muted small">{{ inv.invitee.email }}</span></td>
+              <td>{{ inv.invited_by.full_name }}</td>
+              <td>{{ inv.created_at|date:"d.m.Y H:i" }}{% if inv.responded_at %}<br><span class="muted small">Yanıt: {{ inv.responded_at|date:"d.m.Y H:i" }}</span>{% endif %}</td>
+              <td>{% include "partials/status_badge.html" with value=inv.status label=inv.get_status_display %}</td>
+              <td class="actions-cell">
+                {% if inv.is_pending %}
+                  <form method="post" action="{% url 'projects:invitation_action' inv.pk 'iptal' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="button button-small button-secondary">İptal et</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">Gruplarınız henüz davet göndermedi.</p>
+    {% endif %}
+  </section>
+  <p class="muted small">Yeni davet göndermek için <a href="{% url 'projects:my_groups' %}">Gruplarım</a> sayfasından ilgili grubu açın.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% comment %}
+  Sol menü. Henüz yazılmamış sayfalar "Yakında" etiketiyle pasif gösterilir;
+  ilgili CRUD görevi tamamlanınca bağlantı eklenir.
+{% endcomment %}
+{% with current=request.resolver_match.url_name %}
+<nav class="sidebar" aria-label="Ana menü">
+  <ul class="sidebar-menu">
+    {% if user.is_student %}
+      <li><a href="{% url 'accounts:student_home' %}" class="{% if current == 'student_home' %}active{% endif %}"><span class="icon" aria-hidden="true">▦</span>Panelim</a></li>
+
+      <li class="menu-group">
+        <span class="menu-heading"><span class="icon" aria-hidden="true">👥</span>Gruplar</span>
+        <ul class="submenu">
+          <li><a href="{% url 'projects:my_groups' %}" class="{% if current in 'my_groups group_detail' %}active{% endif %}">Gruplarım</a></li>
+          <li><a href="{% url 'projects:sent_invitations' %}" class="{% if current == 'sent_invitations' %}active{% endif %}">Gönderilen davetler</a></li>
+          <li><a href="{% url 'projects:incoming_invitations' %}" class="{% if current == 'incoming_invitations' %}active{% endif %}">Gelen davetler{% if incoming_invitation_count %}<em class="badge">{{ incoming_invitation_count }}</em>{% endif %}</a></li>
+        </ul>
+      </li>
+      <li><a href="{% url 'tasks:student_projects' %}" class="{% if request.resolver_match.namespace == 'tasks' %}active{% endif %}"><span class="icon" aria-hidden="true">⬆</span>Projelerim</a></li>
+      <li><a href="{% url 'projects:student_projects' %}" class="{% if request.resolver_match.namespace == 'projects' and current == 'student_projects' %}active{% endif %}"><span class="icon" aria-hidden="true">📁</span>Proje havuzu</a></li>
+      <li><span class="disabled"><span class="icon" aria-hidden="true">📅</span>Görüşmelerim<em>Yakında</em></span></li>
+      <li><span class="disabled"><span class="icon" aria-hidden="true">✓</span>Görevlerim<em>Yakında</em></span></li>
+    {% else %}
+      <li><a href="{% url 'accounts:advisor_home' %}" class="{% if current == 'advisor_home' %}active{% endif %}"><span class="icon" aria-hidden="true">▦</span>Panelim</a></li>
+      <li><a href="{% url 'projects:advisor_projects' %}" class="{% if current in 'advisor_projects advisor_project_detail project_create project_update' %}active{% endif %}"><span class="icon" aria-hidden="true">📁</span>Projelerim</a></li>
+      <li><a href="{% url 'projects:advisor_requests' %}" class="{% if current == 'advisor_requests' %}active{% endif %}"><span class="icon" aria-hidden="true">📥</span>Proje istekleri{% if pending_request_count %}<em class="badge">{{ pending_request_count }}</em>{% endif %}</a></li>
+      <li><a href="{% url 'tasks:advisor_inbox' %}" class="{% if current in 'advisor_inbox group_submissions' %}active{% endif %}"><span class="icon" aria-hidden="true">⬆</span>Teslimler{% if awaiting_review_count %}<em class="badge">{{ awaiting_review_count }}</em>{% endif %}</a></li>
+      <li><a href="{% url 'projects:advisor_groups' %}" class="{% if current == 'advisor_groups' %}active{% endif %}"><span class="icon" aria-hidden="true">👥</span>Gruplarım</a></li>
+      <li><span class="disabled"><span class="icon" aria-hidden="true">🕑</span>Görüşme saatlerim<em>Yakında</em></span></li>
+      <li><span class="disabled"><span class="icon" aria-hidden="true">✓</span>Görevler<em>Yakında</em></span></li>
+    {% endif %}
+  </ul>
+
+  <ul class="sidebar-menu sidebar-bottom">
+    <li><a href="{% url 'accounts:profile' %}" class="{% if current in 'profile profile_edit password_change deactivate' %}active{% endif %}"><span class="icon" aria-hidden="true">👤</span>Profilim</a></li>
+    <li>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit"><span class="icon" aria-hidden="true">⎋</span>Çıkış</button>
+      </form>
+    </li>
+  </ul>
+</nav>
+{% endwith %}

@@ -1,0 +1,42 @@
+{% extends "layouts/app.html" %}
+{% block title %}Gelen davetler{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Gelen davetler</h1>
+    <p class="lead">Size gönderilen grup davetleri</p>
+  </div>
+</div>
+
+<section class="card">
+  {% if invitations %}
+    <table class="table">
+      <thead><tr><th>Grup</th><th>Davet eden</th><th>Tarih</th><th>Durum</th><th></th></tr></thead>
+      <tbody>
+        {% for inv in invitations %}
+          <tr>
+            <td><strong>{{ inv.group.name }}</strong><br><span class="muted small">{{ inv.member_count }} üye</span></td>
+            <td>{{ inv.invited_by.full_name }}</td>
+            <td>{{ inv.created_at|date:"d.m.Y H:i" }}</td>
+            <td>{% include "partials/status_badge.html" with value=inv.status label=inv.get_status_display %}</td>
+            <td class="actions-cell">
+              {% if inv.is_pending %}
+                <form method="post" action="{% url 'projects:invitation_action' inv.pk 'kabul' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="button button-small">Kabul et</button>
+                </form>
+                <form method="post" action="{% url 'projects:invitation_action' inv.pk 'ret' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="button button-small button-secondary">Reddet</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Henüz size gönderilmiş bir davet yok.</p>
+  {% endif %}
+</section>
+{% endblock %}

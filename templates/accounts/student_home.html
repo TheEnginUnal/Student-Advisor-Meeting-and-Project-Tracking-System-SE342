@@ -1,11 +1,13 @@
-{% extends "base.html" %}
+{% extends "layouts/app.html" %}
 {% block title %}Öğrenci paneli{% endblock %}
 {% block content %}
 <h1>Merhaba, {{ user.full_name }}</h1>
 <p class="lead">Öğrenci paneli</p>
 <div class="tile-grid">
-  <div class="tile"><strong>Proje grubum</strong><span class="muted">Grup oluşturma ve katılma yakında (OGVPTSS-42).</span></div>
+  <a class="tile tile-link" href="{% url 'projects:my_groups' %}"><strong>Gruplarım</strong><span class="muted">Gruplarınız ve üyeler; yeni grup kurun, arkadaşınızı davet edin.</span></a>
+  <a class="tile tile-link" href="{% url 'tasks:student_projects' %}"><strong>Projelerim</strong><span class="muted">Projeleriniz, teslimleriniz ve değerlendirmeler.</span></a>
+  <a class="tile tile-link" href="{% url 'projects:incoming_invitations' %}"><strong>Gelen davetler{% if incoming_invitation_count %} <em class="badge badge-strong">{{ incoming_invitation_count }}</em>{% endif %}</strong><span class="muted">Arkadaşlarınızdan gelen grup davetleri.</span></a>
+  <a class="tile tile-link" href="{% url 'projects:student_projects' %}"><strong>Proje havuzu</strong><span class="muted">Öğretim üyelerinin açtığı projelere istek gönderin.</span></a>
   <div class="tile"><strong>Görüşmelerim</strong><span class="muted">Yakında (OGVPTSS-45).</span></div>
-  <div class="tile"><strong>Görevlerim ve teslimlerim</strong><span class="muted">Yakında (OGVPTSS-46, OGVPTSS-47).</span></div>
 </div>
 {% endblock %}

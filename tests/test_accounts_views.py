@@ -28,10 +28,21 @@ def register(client, kind, email, **extra):
 # --- Kayıt (create) --------------------------------------------------------------------
 
 
-def test_kayit_secim_sayfasi_iki_secenek_gosterir(client):
-    html = client.get(reverse("accounts:register_choice")).content.decode()
+def test_kayit_ol_dogrudan_ogrenci_kaydini_acar(client):
+    response = client.get(reverse("accounts:register_choice"))
+    assert response.status_code == 302
+    assert response.url == reverse("accounts:register", args=["ogrenci"])
+
+
+def test_kayit_sayfasinda_ogrenci_ve_ogretim_uyesi_sekmeleri_var(client):
+    html = client.get(reverse("accounts:register", args=["ogrenci"])).content.decode()
     assert reverse("accounts:register", args=["ogrenci"]) in html
     assert reverse("accounts:register", args=["ogretim-uyesi"]) in html
+
+
+def test_sekme_degisince_secili_kurum_korunur(client):
+    response = client.get(reverse("accounts:register", args=["ogretim-uyesi"]) + "?kurum=maltepe")
+    assert response.context["form"].initial["institution"] == "maltepe"
 
 
 def test_ogrenci_kaydi_olusur_ve_ogrenci_paneline_gider(client):
@@ -64,6 +75,21 @@ def test_ogretim_uyesi_epostasiyla_ogrenci_kaydi_hata_verir(client):
 def test_kuruma_ait_olmayan_eposta_hata_verir(client):
     response = register(client, "ogrenci", "ali@gmail.com")
     assert "için tanımlı değil" in response.content.decode()
+    assert not User.objects.exists()
+
+
+def test_marmara_ogrencisi_kayit_olur_ve_marmara_temasini_gorur(client):
+    register(client, "ogrenci", "ali@marun.edu.tr", institution="marmara")
+    user = User.objects.get(email="ali@marun.edu.tr")
+    assert user.institution.code == "marmara"
+    html = client.get(reverse("accounts:profile")).content.decode()
+    assert "institutions/marmara/logo.png" in html
+    assert "Marmara Üniversitesi" in html
+
+
+def test_baska_kurumun_epostasi_secilen_kurumda_reddedilir(client):
+    response = register(client, "ogrenci", "ali@marun.edu.tr", institution="maltepe")
+    assert "Marmara Üniversitesi kurumuna ait" in response.content.decode()
     assert not User.objects.exists()
 
 
@@ -150,10 +176,20 @@ def test_profil_kurumu_ve_rolu_gosterir(client, student):
     assert "Öğrenci" in html
 
 
-def test_kurum_renkleri_sayfaya_gelir(client, student):
+def test_kurum_logosu_ve_renkleri_sayfaya_gelir(client, student):
     client.force_login(student)
     html = client.get(reverse("accounts:profile")).content.decode()
     assert student.institution.theme.primary in html
+    assert student.institution.theme.logo in html
+
+
+def test_sol_menu_role_gore_degisir(client, student, advisor):
+    client.force_login(student)
+    assert "Görüşmelerim" in client.get(reverse("accounts:student_home")).content.decode()
+    client.force_login(advisor)
+    html = client.get(reverse("accounts:advisor_home")).content.decode()
+    assert "Görüşme saatlerim" in html
+    assert "Görüşmelerim" not in html
 
 
 def test_ad_guncellenir_ama_eposta_degismez(client, student):

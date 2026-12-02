@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% comment %}
+  Giriş ve kayıt sayfaları için şablon: header + ortada form kartı, sol menü yok.
+{% endcomment %}
+{% block body_class %}auth{% endblock %}
+{% block body %}
+<header class="site-header">
+  <div class="header-inner">
+    {% include "partials/brand.html" %}
+    <nav class="header-links" aria-label="Hesap">
+      <a href="{% url 'accounts:login' %}">Giriş</a>
+      <a href="{% url 'accounts:register_choice' %}">Kayıt ol</a>
+    </nav>
+  </div>
+</header>
+<main class="auth-content">
+  {% include "partials/messages.html" %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "layouts/app.html" %}
+{% block title %}Proje istekleri{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Proje istekleri</h1>
+    <p class="lead">Tüm projelerinize gelen bekleyen istekler. Onaylanan grup projeye atanır ve danışmanı siz olursunuz.</p>
+  </div>
+</div>
+
+<section class="card">
+  {% url 'projects:advisor_requests' as here %}
+  {% include "projects/partials/request_table.html" with requests=pending_requests scope="" show_project=True next=here %}
+</section>
+<p class="muted small">Kontenjanı dolan projeye ait istekler onaylanmaz; kontenjan dolduğunda o projeye gelen bekleyen istekler otomatik reddedilir.</p>
+{% endblock %}

@@ -1,17 +1,27 @@
-{% extends "base.html" %}
+{% extends "layouts/auth.html" %}
 {% load static %}
 {% block title %}{{ role_label|capfirst }} kaydı{% endblock %}
 {% block content %}
-<section class="narrow card">
-  <p class="eyebrow"><a href="{% url 'accounts:register_choice' %}">← Hesap türü</a></p>
-  <h1>{{ role_label|capfirst }} kaydı</h1>
+<section class="card auth-card">
+  <h1>Kayıt ol</h1>
+
+  {# Öğrenci / öğretim üyesi geçişi #}
+  <nav class="segmented" aria-label="Kayıt türü">
+    <a href="{% url 'accounts:register' 'ogrenci' %}"
+       class="{% if role == 'student' %}active{% endif %}"
+       {% if role == 'student' %}aria-current="page"{% endif %}>Öğrenci</a>
+    <a href="{% url 'accounts:register' 'ogretim-uyesi' %}"
+       class="{% if role == 'advisor' %}active{% endif %}"
+       {% if role == 'advisor' %}aria-current="page"{% endif %}>Öğretim üyesi</a>
+  </nav>
+
   <p class="muted">Kurumunuzu seçin ve kurumunuzun size verdiği {{ role_label }} e-posta adresiyle kayıt olun.</p>
   <form method="post" novalidate>
     {% csrf_token %}
     {% include "partials/form_fields.html" %}
-    <button type="submit" class="button">Kayıt ol</button>
+    <button type="submit" class="button button-block">{{ role_label|capfirst }} olarak kayıt ol</button>
   </form>
-  <p class="muted">Zaten hesabınız var mı? <a href="{% url 'accounts:login' %}">Giriş yapın</a></p>
+  <p class="muted center">Zaten hesabınız var mı? <a href="{% url 'accounts:login' %}">Giriş yapın</a></p>
 </section>
 {% endblock %}
 {% block scripts %}

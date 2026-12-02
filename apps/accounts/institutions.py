@@ -1,22 +1,23 @@
 """
 Öğrenim kurumları ve e-posta → rol eşleştirmesi.
 
-Kurumlar veritabanında değil, burada (kodda) tanımlanır. Böylece ER tasarımına yeni tablo
-eklenmez; kullanıcının kurumu e-posta adresinin alan adından (@ sonrası) bulunur.
+Kurumlar ve e-posta alan adları veritabanındadır (`institutions`,
+`institution_email_domains` tabloları; modeller apps/accounts/models.py içinde).
 
 Yapı:
 - EmailRolePolicy  : "arayüz" (interface). Bir e-postanın hangi role ait olduğunu söyler.
 - DomainEmailPolicy: arayüzün alan adına göre çalışan gerçeklemesi.
-- Institution      : kurum adı, e-posta politikası ve arayüz renkleri.
+- Theme            : kurumun logo ve renkleri (Institution modelinden üretilir).
 - check_registration_email(): kayıt sırasında e-posta / kurum / rol uyumunu denetleyen algoritma.
 
-Yeni bir üniversite eklemek için INSTITUTIONS listesine bir Institution eklemek yeterlidir.
+Yeni bir üniversite eklemek için institutions tablosuna bir satır ve
+institution_email_domains tablosuna alan adlarını eklemek yeterlidir.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -34,7 +35,7 @@ def extract_domain(email: str) -> str:
     """
     E-postanın @ işaretinden sonraki kısmını küçük harfle döndürür.
 
-    Örnek: " Ali.Veli@ST.EDU.TR " → "st.edu.tr"
+    
     """
     email = (email or "").strip().lower()
     local, sep, domain = email.rpartition("@")
@@ -50,9 +51,7 @@ class EmailRolePolicy(ABC):
     """
     Bir e-posta adresinin kurumda hangi role ait olduğunu belirleyen arayüz.
 
-    Python'da "interface" karşılığı soyut sınıftır (ABC): @abstractmethod ile işaretlenen
-    metotları yazmayan bir alt sınıftan nesne oluşturulamaz. İleride örneğin öğrenci
-    numarasına bakan farklı bir politika yazılırsa yalnızca bu arayüzü gerçeklemesi yeterlidir.
+   
     """
 
     @abstractmethod
@@ -104,79 +103,57 @@ class DomainEmailPolicy(EmailRolePolicy):
 
 @dataclass(frozen=True)
 class Theme:
-    """Kuruma özel arayüz renkleri (header ve menü)."""
+    """
+    Kuruma özel arayüz: header ve sol menüde kullanılan logo ve renkler.
+
+    logo: static klasörüne göre yol (ör. "institutions/maltepe/logo.png"). Logonun arka
+    planı `primary` rengiyle aynı olmalıdır; header bu renkte çizilir.
+    show_name: logo kurum adını içermiyorsa (ör. yalnızca amblem) True yapılır; ad logonun
+    yanına yazılır.
+    """
 
     primary: str = "#2f3e56"
     primary_dark: str = "#1f2a3b"
     accent: str = "#e2a33b"
     on_primary: str = "#ffffff"
+    logo: str | None = None
+    show_name: bool = False
 
 
 DEFAULT_THEME = Theme()
 
 
-@dataclass(frozen=True)
-class Institution:
-    code: str
-    name: str
-    email_policy: EmailRolePolicy
-    theme: Theme = field(default=DEFAULT_THEME)
+def active_institutions():
+    from apps.accounts.models import Institution
 
-    def domains_for_role(self, role: UserRole) -> tuple[str, ...]:
-        return self.email_policy.domains_for_role(role)
+    return Institution.objects.filter(is_active=True).prefetch_related("email_domains")
 
 
-# Kurum tanımları. Alan adlarını kurumun gerçek e-posta yapısına göre güncelleyin.
-INSTITUTIONS: tuple[Institution, ...] = (
-    Institution(
-        code="maltepe",
-        name="Maltepe Üniversitesi",
-        email_policy=DomainEmailPolicy(
-            student_domains=("st.edu.tr",),
-            advisor_domains=("edu.tr",),
-        ),
-        theme=Theme(primary="#1d3a6e", primary_dark="#122649", accent="#c8102e"),
-    ),
-)
-
-
-def _build_registry(institutions) -> dict[str, Institution]:
-    registry: dict[str, Institution] = {}
-    seen_domains: dict[str, str] = {}
-    for inst in institutions:
-        if inst.code in registry:
-            raise ImproperlyConfigured(f"Kurum kodu iki kez tanımlanmış: {inst.code}")
-        registry[inst.code] = inst
-        for role in UserRole:
-            for domain in inst.domains_for_role(role):
-                if domain in seen_domains:
-                    raise ImproperlyConfigured(
-                        f"'{domain}' alan adı hem {seen_domains[domain]} hem {inst.code} için tanımlı."
-                    )
-                seen_domains[domain] = inst.code
-    return registry
-
-
-REGISTRY = _build_registry(INSTITUTIONS)
-
-
-def get_institution(code: str) -> Institution | None:
-    return REGISTRY.get(code)
+def get_institution(code: str):
+    """Kod ile aktif kurumu döndürür; yoksa None."""
+    if not code:
+        return None
+    return active_institutions().filter(code=code).first()
 
 
 def institution_choices() -> list[tuple[str, str]]:
-    return [(inst.code, inst.name) for inst in INSTITUTIONS]
+    return [(inst.code, inst.name) for inst in active_institutions()]
 
 
-def institution_for_email(email: str) -> Institution | None:
-    """E-postanın alan adından kurumu bulur; hiçbir kuruma ait değilse None."""
+def institution_for_email(email: str):
+    """E-postanın alan adından aktif kurumu bulur; hiçbir kuruma ait değilse None."""
+    from apps.accounts.models import InstitutionEmailDomain
+
     try:
-        for inst in INSTITUTIONS:
-            if inst.email_policy.belongs_to(email):
-                return inst
+        domain = extract_domain(email)
     except InvalidEmailError:
         return None
-    return None
+    row = (
+        InstitutionEmailDomain.objects.select_related("institution")
+        .filter(domain=domain, institution__is_active=True)
+        .first()
+    )
+    return row.institution if row else None
 
 
 # --- Kayıt algoritması -----------------------------------------------------------------
@@ -198,7 +175,7 @@ def _format_domains(domains) -> str:
     return ", ".join(f"@{d}" for d in domains)
 
 
-def check_registration_email(institution: Institution, requested_role: UserRole, email: str) -> None:
+def check_registration_email(institution, requested_role: UserRole, email: str) -> None:
     """
     Kayıt olmak isteyen kişinin e-postasını denetler; uygunsa hiçbir şey döndürmez,
     uygun değilse RegistrationEmailError fırlatır.

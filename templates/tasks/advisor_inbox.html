@@ -1,0 +1,59 @@
+{% extends "layouts/app.html" %}
+{% block title %}Teslimler{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Teslimler</h1>
+    <p class="lead">Projelerinize göre grupların teslimleri{% if waiting_total %} · <strong>{{ waiting_total }}</strong> grup değerlendirme bekliyor{% endif %}</p>
+  </div>
+</div>
+
+{% for project in projects %}
+  <section class="card section project-block">
+    <header class="project-block-head">
+      <h2><a href="{% url 'projects:advisor_project_detail' project.pk %}">{{ project.title }}</a></h2>
+      {% include "partials/status_badge.html" with value=project.status label=project.get_status_display %}
+      <span class="muted small">{{ project.rows|length }}/{{ project.max_groups }} grup</span>
+      {% if project.waiting_count %}<em class="badge badge-strong" title="Değerlendirme bekleyen">{{ project.waiting_count }} bekliyor</em>{% endif %}
+    </header>
+
+    {% if project.rows %}
+      <table class="table">
+        <thead><tr><th>Grup</th><th>Son sürüm</th><th>Son değerlendirme</th><th></th></tr></thead>
+        <tbody>
+          {% for row in project.rows %}
+            <tr{% if row.waiting %} class="row-waiting"{% endif %}>
+              <td><strong>{{ row.group.name }}</strong><br><span class="muted small">{% for m in row.group.members.all %}{{ m.student.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></td>
+              <td>
+                {% if row.latest %}
+                  v{{ row.latest.version_no }} · <a href="{% url 'tasks:download' row.latest.pk %}">{{ row.latest.file_name }}</a><br>
+                  <span class="muted small">{{ row.latest.submitted_at|date:"d.m.Y H:i" }}</span>
+                {% else %}<span class="muted">Teslim yok</span>{% endif %}
+              </td>
+              <td>
+                {% if row.closed %}
+                  <span class="status status-final">Son değerlendirme verildi</span>
+                {% elif row.waiting %}
+                  <span class="status status-pending">Değerlendirme bekliyor</span>
+                {% elif row.feedback %}
+                  {% include "partials/status_badge.html" with value=row.feedback.decision label=row.feedback.get_decision_display %}
+                {% else %}<span class="muted">—</span>{% endif %}
+              </td>
+              <td class="actions-cell">
+                <a class="button button-small{% if not row.waiting %} button-secondary{% endif %}" href="{% url 'tasks:group_submissions' row.group.pk %}">{% if row.waiting %}Değerlendir{% else %}Teslimler{% endif %}</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted small">Bu projeye henüz grup atanmadı. <a href="{% url 'projects:project_update' project.pk %}">Grupları ata</a> ya da gelen istekleri onaylayın.</p>
+    {% endif %}
+  </section>
+{% empty %}
+  <section class="card">
+    <p class="muted">Henüz projeniz yok.</p>
+    <a class="button" href="{% url 'projects:project_create' %}">Proje aç</a>
+  </section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "layouts/app.html" %}
+{% block title %}Gruplarım{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Gruplarım</h1>
+    <p class="lead">Her proje için ayrı bir grubunuz olabilir. Bir grupta en fazla {{ max_members }} öğrenci bulunur ve her grubun tek projesi olur.</p>
+  </div>
+</div>
+
+{% if incoming_count %}
+  <p class="notice">Size gönderilmiş <strong>{{ incoming_count }}</strong> bekleyen grup daveti var. <a href="{% url 'projects:incoming_invitations' %}">Davetleri gör</a></p>
+{% endif %}
+
+<div class="project-grid">
+  {% for g in groups %}
+    <a class="card group-card" href="{% url 'projects:group_detail' g.pk %}">
+      <header>
+        <h2>{{ g.name }}</h2>
+        {% if g.project %}<span class="status status-active">Projesi var</span>{% else %}<span class="status status-pending">Proje bekliyor</span>{% endif %}
+      </header>
+      <p class="muted small">{% for m in g.members.all %}{{ m.student.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+      {% if g.project %}
+        <p><strong>{{ g.project.title }}</strong><br><span class="muted small">Danışman: {{ g.advisor.full_name }}</span></p>
+      {% else %}
+        <p class="muted small">Henüz proje atanmadı.</p>
+      {% endif %}
+    </a>
+  {% endfor %}
+
+  <section class="card">
+    <h2>Yeni grup kur</h2>
+    <form method="post" action="{% url 'projects:group_create' %}" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_fields.html" with form=create_form %}
+      <button type="submit" class="button">Grubu kur</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "layouts/app.html" %}
+{% block title %}Projelerim{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Projelerim</h1>
+    <p class="lead">Gruplarınıza atanmış projeler, teslim ve değerlendirme durumları</p>
+  </div>
+</div>
+
+<div class="project-grid">
+  {% for g in groups %}
+    <a class="card group-card" href="{% url 'tasks:student_project' g.pk %}">
+      <header>
+        <h2>{{ g.project.title }}</h2>
+        {% if g.closed %}
+          {% if g.latest_feedback.decision == 'approved' %}<span class="status status-approved">Tamamlandı</span>{% else %}<span class="status status-final">Kapandı</span>{% endif %}
+        {% elif g.latest and not g.latest_feedback %}
+          <span class="status status-pending">Değerlendirme bekliyor</span>
+        {% elif g.latest_feedback.decision == 'revision_requested' %}
+          <span class="status status-revision_requested">Düzeltme istendi</span>
+        {% elif not g.latest %}
+          <span class="status">Teslim yok</span>
+        {% else %}
+          <span class="status status-approved">Onaylandı</span>
+        {% endif %}
+      </header>
+      <p class="muted small">Grup: {{ g.name }} · Danışman: {{ g.advisor.full_name }}</p>
+      <p class="small">{% if g.latest %}Son sürüm v{{ g.latest.version_no }} · {{ g.latest.submitted_at|date:"d.m.Y H:i" }}{% else %}Henüz teslim yapılmadı.{% endif %}</p>
+    </a>
+  {% empty %}
+    <section class="card">
+      <p class="muted">Henüz projesi atanmış grubunuz yok.</p>
+      {% if groups_without_project %}
+        <a class="button" href="{% url 'projects:student_projects' %}">Proje havuzuna git</a>
+      {% else %}
+        <a class="button" href="{% url 'projects:my_groups' %}">Grup kur</a>
+      {% endif %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

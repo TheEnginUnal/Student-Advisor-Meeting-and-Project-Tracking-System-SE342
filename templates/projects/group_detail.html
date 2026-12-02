@@ -1,0 +1,82 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="{% url 'projects:my_groups' %}">← Gruplarım</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ group.name }}</h1>
+    <p class="lead">{% if group.project %}{{ group.project.title }}{% else %}Henüz proje atanmadı{% endif %}</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  {# --- Üyeler ve davet --- #}
+  <section class="card">
+    <h2>Üyeler <span class="muted small">({{ members|length }}/{{ max_members }})</span></h2>
+    <ul class="people">
+      {% for m in members %}
+        <li>
+          <span class="avatar" aria-hidden="true">{{ m.student.full_name|slice:":1" }}</span>
+          <span><strong>{{ m.student.full_name }}</strong>{% if m.student == user %} <span class="muted">(siz)</span>{% endif %}<br><span class="muted small">{{ m.student.email }}</span></span>
+        </li>
+      {% endfor %}
+      {% for inv in pending_invitations %}
+        <li class="pending">
+          <span class="avatar" aria-hidden="true">?</span>
+          <span><strong>{{ inv.invitee.full_name }}</strong> <span class="status status-pending">Davet bekliyor</span><br><span class="muted small">{{ inv.invitee.email }}</span></span>
+        </li>
+      {% endfor %}
+    </ul>
+
+    {% if can_invite %}
+      <form method="post" action="{% url 'projects:invite' group.pk %}" class="inline-form" novalidate>
+        {% csrf_token %}
+        {% include "partials/form_fields.html" with form=invite_form %}
+        <button type="submit" class="button">Davet gönder</button>
+      </form>
+    {% else %}
+      <p class="muted small">Grup dolu{% if pending_invitations %} (bekleyen davet dahil){% endif %}; yeni davet gönderilemez.</p>
+    {% endif %}
+  </section>
+
+  {# --- Proje --- #}
+  <section class="card">
+    <h2>Proje</h2>
+    {% if group.project %}
+      <h3 class="project-title">{{ group.project.title }}</h3>
+      <dl class="details">
+        <dt>Danışman</dt><dd>{{ group.advisor.full_name }}</dd>
+        <dt>Durum</dt><dd>{% include "partials/status_badge.html" with value=group.project.status label=group.project.get_status_display %}</dd>
+        <dt>Son teslim</dt>
+        <dd>
+          {% if latest_submission %}
+            v{{ latest_submission.version_no }} · {{ latest_submission.submitted_at|date:"d.m.Y" }}
+            {% with fb=latest_submission.feedback.last %}
+              {% if fb %}<br>{% include "partials/status_badge.html" with value=fb.decision label=fb.get_decision_display %}{% if fb.is_final %} <span class="status status-final">Son değerlendirme</span>{% endif %}
+              {% else %}<br><span class="muted small">Değerlendirme bekleniyor</span>{% endif %}
+            {% endwith %}
+          {% else %}<span class="muted">Henüz yok</span>{% endif %}
+        </dd>
+      </dl>
+      <a class="button" href="{% url 'tasks:student_project' group.pk %}">Proje sayfasına git</a>
+    {% else %}
+      <p class="muted">Öğretim üyelerinin açtığı projelere bu grup adına istek gönderin ya da öğretim üyesinin sizi doğrudan atamasını bekleyin.</p>
+      {% if pending_requests %}
+        <p class="small"><strong>Bekleyen istekler:</strong></p>
+        <ul class="plain small">
+          {% for r in pending_requests %}<li>{{ r.project.title }} <span class="muted">— {{ r.project.advisor.full_name }}</span></li>{% endfor %}
+        </ul>
+      {% endif %}
+      <a class="button button-secondary" href="{% url 'projects:student_projects' %}">Proje havuzuna git</a>
+    {% endif %}
+  </section>
+</div>
+
+{% if not group.project %}
+  <form method="post" action="{% url 'projects:leave_group' group.pk %}" class="leave-form">
+    {% csrf_token %}
+    <button type="submit" class="button button-danger-outline">Gruptan ayrıl</button>
+    <span class="muted small">{% if members|length == 1 %}Gruptaki tek üye sizsiniz; ayrılırsanız grup kapanır.{% else %}Proje atandıktan sonra gruptan ayrılamazsınız.{% endif %}</span>
+  </form>
+{% endif %}
+{% endblock %}

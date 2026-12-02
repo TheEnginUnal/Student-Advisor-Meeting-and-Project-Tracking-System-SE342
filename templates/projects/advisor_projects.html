@@ -1,0 +1,36 @@
+{% extends "layouts/app.html" %}
+{% block title %}Projelerim{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Projelerim</h1>
+    <p class="lead">Açtığınız projeler ve gelen istekler</p>
+  </div>
+  <a class="button" href="{% url 'projects:project_create' %}">+ Yeni proje</a>
+</div>
+
+<section class="card">
+  {% if projects %}
+    <table class="table">
+      <thead><tr><th>Proje</th><th>Durum</th><th>Atanan grup</th><th>Bekleyen istek</th><th></th></tr></thead>
+      <tbody>
+        {% for p in projects %}
+          <tr>
+            <td><a href="{% url 'projects:advisor_project_detail' p.pk %}"><strong>{{ p.title }}</strong></a><br><span class="muted small">{{ p.created_at|date:"d.m.Y" }}</span></td>
+            <td>{% include "partials/status_badge.html" with value=p.status label=p.get_status_display %}</td>
+            <td>{{ p.assigned }}/{{ p.max_groups }}</td>
+            <td>{% if p.pending %}<span class="badge badge-strong">{{ p.pending }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>
+            <td class="actions-cell">
+              <a class="button button-small button-secondary" href="{% url 'projects:advisor_project_detail' p.pk %}">Aç</a>
+              <a class="button button-small button-secondary" href="{% url 'projects:project_update' p.pk %}">Düzenle</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Henüz proje açmadınız. Açtığınız projeler kurumunuzdaki öğrencilere görünür; gruplar istek gönderir, siz de istediğiniz grupları seçip atarsınız.</p>
+    <a class="button" href="{% url 'projects:project_create' %}">İlk projeyi aç</a>
+  {% endif %}
+</section>
+{% endblock %}

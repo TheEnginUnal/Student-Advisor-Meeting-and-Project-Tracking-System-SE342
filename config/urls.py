@@ -1,10 +1,9 @@
-from django.conf import settings
-from django.conf.urls.static import static
 from django.urls import include, path
 
+# Not: Teslim dosyaları (MEDIA_ROOT) herkese açık sunulmaz; yalnızca yetki kontrolü yapan
+# tasks:download adresinden indirilebilir.
 urlpatterns = [
     path("", include("apps.accounts.urls")),
+    path("", include("apps.projects.urls")),
+    path("", include("apps.tasks.urls")),
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -46,18 +46,22 @@ class Task(models.Model):
 
 
 def submission_upload_to(instance, filename):
-    return f"submissions/task_{instance.task_id}/v{instance.version_no}/{filename}"
+    return f"submissions/group_{instance.group_id}/v{instance.version_no}/{filename}"
 
 
 class Submission(models.Model):
     """
-    Bir göreve yapılan teslim - `submissions` (FR-05).
+    Grubun projesine yaptığı teslim - `submissions` (FR-05).
 
-    Her yeni teslim yeni bir sürümdür (version_no); eski teslimler silinmez.
+    Her yeni teslim grubun yeni bir sürümüdür (v1, v2, ...); eski sürümler silinmez.
+    Teslim isteğe bağlı olarak bir göreve de bağlanabilir (görev sayfaları eklendiğinde).
     """
 
+    group = models.ForeignKey(
+        "projects.ProjectGroup", on_delete=models.PROTECT, related_name="submissions", verbose_name="grup"
+    )
     task = models.ForeignKey(
-        Task, on_delete=models.PROTECT, related_name="submissions", verbose_name="görev"
+        Task, on_delete=models.PROTECT, related_name="submissions", null=True, blank=True, verbose_name="görev"
     )
     uploaded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -71,19 +75,20 @@ class Submission(models.Model):
     file = models.FileField(
         "dosya", upload_to=submission_upload_to, max_length=1024, db_column="file_path"
     )
+    note = models.TextField("öğrenci notu", null=True, blank=True)
     submitted_at = models.DateTimeField("teslim zamanı", db_default=Now())
 
     class Meta:
         db_table = "submissions"
         verbose_name = "teslim"
         verbose_name_plural = "teslimler"
-        ordering = ["task", "version_no"]
+        ordering = ["group", "-version_no"]
         constraints = [
-            models.UniqueConstraint(fields=["task", "version_no"], name="uq_submission_version"),
+            models.UniqueConstraint(fields=["group", "version_no"], name="uq_submission_version"),
         ]
 
     def __str__(self):
-        return f"{self.task} - v{self.version_no}"
+        return f"{self.group} - v{self.version_no}"
 
 
 class Feedback(models.Model):
@@ -101,6 +106,8 @@ class Feedback(models.Model):
     )
     decision = PgEnumField(FeedbackDecision, verbose_name="karar")
     comment = models.TextField("yorum", null=True, blank=True)
+    # Son değerlendirme: verildiğinde grubun teslim süreci kapanır, yeni sürüm yüklenemez.
+    is_final = models.BooleanField("son değerlendirme", default=False, db_default=False)
     reviewed_at = models.DateTimeField("değerlendirme zamanı", db_default=Now())
 
     class Meta:

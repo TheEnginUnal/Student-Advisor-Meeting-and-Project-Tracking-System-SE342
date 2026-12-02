@@ -1,0 +1,82 @@
+{% extends "layouts/app.html" %}
+{% block title %}Proje havuzu{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Proje havuzu</h1>
+    <p class="lead">{{ current_institution.name }} öğretim üyelerinin açtığı projeler</p>
+  </div>
+</div>
+
+{% if not groups %}
+  <p class="notice">Projelere istek gönderebilmek için önce <a href="{% url 'projects:my_groups' %}">bir grup kurun</a>.</p>
+{% elif not free_groups %}
+  <p class="notice">Tüm gruplarınızın projesi var. Yeni bir projeye istek göndermek için <a href="{% url 'projects:my_groups' %}">yeni bir grup kurun</a>.</p>
+{% endif %}
+
+{% if my_requests %}
+  <section class="card section">
+    <h2>Gruplarımın istekleri</h2>
+    <table class="table">
+      <thead><tr><th>Proje</th><th>Grup</th><th>Öğretim üyesi</th><th>Tarih</th><th>Durum</th><th></th></tr></thead>
+      <tbody>
+        {% for r in my_requests %}
+          <tr>
+            <td><strong>{{ r.project.title }}</strong>{% if r.decision_note %}<br><span class="muted small">{{ r.decision_note }}</span>{% endif %}</td>
+            <td>{{ r.group.name }}</td>
+            <td>{{ r.project.advisor.full_name }}</td>
+            <td>{{ r.created_at|date:"d.m.Y H:i" }}</td>
+            <td>{% include "partials/status_badge.html" with value=r.status label=r.get_status_display %}</td>
+            <td class="actions-cell">
+              {% if r.is_pending %}
+                <form method="post" action="{% url 'projects:project_request_cancel' r.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="button button-small button-secondary">İptal et</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endif %}
+
+<div class="project-grid">
+  {% for p in projects %}
+    <article class="card project-card">
+      <header>
+        <h2>{{ p.title }}</h2>
+        {% include "partials/status_badge.html" with value=p.status label=p.get_status_display %}
+      </header>
+      <p class="muted small">{{ p.advisor.full_name }} · Kontenjan: {{ p.assigned }}/{{ p.max_groups }} grup</p>
+      {% if p.description %}<p class="description">{{ p.description|linebreaksbr|truncatewords_html:40 }}</p>{% endif %}
+
+      {% for name in p.pending_group_names %}
+        <p class="status status-pending">{{ name }}: isteğiniz bekliyor</p>
+      {% endfor %}
+
+      {% if p.assigned >= p.max_groups %}
+        <p class="muted small">Kontenjan dolu.</p>
+      {% elif p.requestable_groups %}
+        <details class="request-box">
+          <summary class="button button-small">İstek gönder</summary>
+          <form method="post" action="{% url 'projects:project_request' p.pk %}" novalidate>
+            {% csrf_token %}
+            <div class="field">
+              <label for="group-{{ p.pk }}">Hangi grubunuz adına?</label>
+              <select name="group_id" id="group-{{ p.pk }}">
+                {% for g in p.requestable_groups %}<option value="{{ g.pk }}">{{ g.name }}</option>{% endfor %}
+              </select>
+            </div>
+            {% include "partials/form_fields.html" with form=request_form %}
+            <button type="submit" class="button button-small">Gönder</button>
+          </form>
+        </details>
+      {% endif %}
+    </article>
+  {% empty %}
+    <section class="card"><p class="muted">Kurumunuzda şu an istek kabul eden bir proje yok.</p></section>
+  {% endfor %}
+</div>
+{% endblock %}
